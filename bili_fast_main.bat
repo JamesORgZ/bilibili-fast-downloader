@@ -22,7 +22,10 @@ if not exist "%~dp0list_formats.ps1" (
   exit /b 1
 )
 echo ============================================================
-echo  Bilibili Fast Downloader (yt-dlp + aria2c) - v15 auto-update OK
+echo  Bilibili Fast Downloader (yt-dlp + aria2c)
+set "TOOLVER=?"
+if exist "%~dp0version.txt" set /p TOOLVER=<"%~dp0version.txt"
+echo  Tool version: !TOOLVER!
 echo ============================================================
 echo.
 
