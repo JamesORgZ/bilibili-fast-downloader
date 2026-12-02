@@ -15,6 +15,9 @@ function Fail($msg) {
 }
 
 # --- Extract fresh format info (same cookie handling as list_formats) ---
+# Print first: this step takes 10-30s with no other output, and a blank
+# screen during it looks like a hang (seen 2026-12-03).
+Write-Output '[MirrorSwap] Getting a fresh download link, please wait...'
 $argsList = @('-J', '--no-playlist')
 if ($env:COOKIE_MODE -eq 'file' -and $env:COOKIE_FILE) {
     $argsList += @('--cookies', $env:COOKIE_FILE)
