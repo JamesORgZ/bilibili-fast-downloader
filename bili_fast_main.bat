@@ -206,6 +206,11 @@ echo.
 echo Retrying with the plain downloader - slower, but some servers prefer it...
 "%YTDLP%" -N 8 --fragment-retries 10 --retries 10 --no-playlist --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" --referer "https://www.bilibili.com" --write-thumbnail --convert-thumbnails jpg --ffmpeg-location "%FFMPEG%" %COOKIEARG% -f "%FMT%" --merge-output-format mp4 -o "%OUTDIR%\%%(title)s.%%(ext)s" "%URL%"
 if not errorlevel 1 goto DLOK
+echo.
+echo Retrying as a real browser - some servers check how the request
+echo looks, not just what it says. Slower, but it can get past them.
+"%YTDLP%" -N 8 --impersonate chrome --fragment-retries 10 --retries 10 --no-playlist --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" --referer "https://www.bilibili.com" --write-thumbnail --convert-thumbnails jpg --ffmpeg-location "%FFMPEG%" %COOKIEARG% -f "%FMT%" --merge-output-format mp4 -o "%OUTDIR%\%%(title)s.%%(ext)s" "%URL%"
+if not errorlevel 1 goto DLOK
 goto DLFAIL
 
 :DLOK
