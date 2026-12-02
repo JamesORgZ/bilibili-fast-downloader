@@ -77,8 +77,13 @@ function Download-Part($fmt, $name) {
     $a = @('-x16', '-s16', '-k1M', '--file-allocation=none', '--allow-overwrite=true', '--auto-file-renaming=false', '--max-tries=5', '--retry-wait=3', '--summary-interval=10',
            '--header', ('User-Agent: ' + $ua), '--header', 'Referer: https://www.bilibili.com',
            '-d', $tmpDir, '-o', $name) + $urls
-    & $Aria2c @a
-    if ($LASTEXITCODE -ne 0) { return $false }
+    # Run aria2 attached directly to this console (Start-Process
+    # -NoNewWindow) so its live progress bar - percent, speed, ETA -
+    # shows while downloading. Called with & from a script, the
+    # progress display never reaches the screen (seen 2026-12-03).
+    $argLine = ($a | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }) -join ' '
+    $proc = Start-Process -FilePath $Aria2c -ArgumentList $argLine -NoNewWindow -Wait -PassThru
+    if ($proc.ExitCode -ne 0) { return $false }
     return (Test-Path (Join-Path $tmpDir $name))
 }
 
