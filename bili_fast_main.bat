@@ -187,18 +187,18 @@ if not defined FMT (
 echo.
 set "ARIAARG=%ARIAARG_FULL%"
 echo Downloading - aria2c splits each file into 16 parallel pieces...
-"%YTDLP%" -N 8 %ARIAARG% --fragment-retries 10 --retries 10 --no-playlist --write-thumbnail --convert-thumbnails jpg --ffmpeg-location "%FFMPEG%" %COOKIEARG% -f "%FMT%" --merge-output-format mp4 -o "%OUTDIR%\%%(title)s.%%(ext)s" "%URL%"
+"%YTDLP%" -N 8 %ARIAARG% --fragment-retries 10 --retries 10 --no-playlist --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" --referer "https://www.bilibili.com" --write-thumbnail --convert-thumbnails jpg --ffmpeg-location "%FFMPEG%" %COOKIEARG% -f "%FMT%" --merge-output-format mp4 -o "%OUTDIR%\%%(title)s.%%(ext)s" "%URL%"
 if not errorlevel 1 goto DLOK
 if not defined ARIAARG_FULL goto DLFAIL
 echo.
 echo The server refused the fast download - some Bilibili mirror
 echo servers reject 16 connections. Retrying with 4 connections...
 set "ARIAARG=--external-downloader aria2c --external-downloader-args "aria2c:-x4 -s4 -k1M""
-"%YTDLP%" -N 8 %ARIAARG% --fragment-retries 10 --retries 10 --no-playlist --write-thumbnail --convert-thumbnails jpg --ffmpeg-location "%FFMPEG%" %COOKIEARG% -f "%FMT%" --merge-output-format mp4 -o "%OUTDIR%\%%(title)s.%%(ext)s" "%URL%"
+"%YTDLP%" -N 8 %ARIAARG% --fragment-retries 10 --retries 10 --no-playlist --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" --referer "https://www.bilibili.com" --write-thumbnail --convert-thumbnails jpg --ffmpeg-location "%FFMPEG%" %COOKIEARG% -f "%FMT%" --merge-output-format mp4 -o "%OUTDIR%\%%(title)s.%%(ext)s" "%URL%"
 if not errorlevel 1 goto DLOK
 echo.
 echo Retrying with the plain downloader - slower, but some servers prefer it...
-"%YTDLP%" -N 8 --fragment-retries 10 --retries 10 --no-playlist --write-thumbnail --convert-thumbnails jpg --ffmpeg-location "%FFMPEG%" %COOKIEARG% -f "%FMT%" --merge-output-format mp4 -o "%OUTDIR%\%%(title)s.%%(ext)s" "%URL%"
+"%YTDLP%" -N 8 --fragment-retries 10 --retries 10 --no-playlist --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" --referer "https://www.bilibili.com" --write-thumbnail --convert-thumbnails jpg --ffmpeg-location "%FFMPEG%" %COOKIEARG% -f "%FMT%" --merge-output-format mp4 -o "%OUTDIR%\%%(title)s.%%(ext)s" "%URL%"
 if not errorlevel 1 goto DLOK
 goto DLFAIL
 
@@ -215,7 +215,9 @@ echo If the video needs login and no login was used, log in inside
 echo Mimi Downloader once, then run this bat again - it picks the
 echo login up automatically and makes a fresh cookies.txt.
 echo Note: delete cookies.txt if you ever log out of Mimi.
-echo Send a screenshot of the error if it keeps failing.
+echo Try the same video again and pick a different quality number -
+  echo each quality is a different file on a different server.
+  echo Send a screenshot of the error if it keeps failing.
 echo.
 goto LOOP
 
