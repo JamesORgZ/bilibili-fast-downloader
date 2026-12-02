@@ -90,11 +90,14 @@ if not defined ARIA2C (
 if defined ARIA2C (
   set "PATH=%~dp0;%PATH%"
   set "ARIAARG=--external-downloader aria2c --external-downloader-args "aria2c:-x16 -s16 -k1M""
-  set "ARIAARG_FULL=%ARIAARG%"
   echo [OK] aria2c ready - each file will be split into 16 parallel pieces.
 ) else (
   echo [Note] aria2c not available - download will use a single connection and may be slow.
 )
+REM Save the full aria2 arg OUTSIDE the block above - percent expansion
+REM inside a block happens at parse time, so setting it in there left
+REM ARIAARG_FULL empty and silently disabled aria2 in v13-v16.
+if defined ARIAARG set "ARIAARG_FULL=%ARIAARG%"
 echo.
 
 REM ---------- Login cookies: reuse the Mimi Downloader login ----------
