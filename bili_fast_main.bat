@@ -148,6 +148,8 @@ echo Downloads will go to: %OUTDIR%
 echo.
 
 :LOOP
+set "FROMMAP="
+set "SWAPOK="
 set "URL="
 set /p "URL=Paste Bilibili video URL or full share text (empty + Enter to quit): "
 if "%URL%"=="" goto END
@@ -178,6 +180,7 @@ if exist "%MAPFILE%" (
   set "CHOICE="
   set /p "CHOICE=Choose a number from the list: "
   for /f "tokens=1,2 delims=|" %%a in (%MAPFILE%) do if "%%a"=="!CHOICE!" set "FMT=%%b"
+  if defined FMT set "FROMMAP=1"
 )
 if not defined FMT (
   echo Could not list formats, or no valid number was chosen.
@@ -189,6 +192,22 @@ if not defined FMT (
   if "!Q!"=="2" set "FMT=bv*[height<=1080]+ba/b[height<=1080]/b"
   if "!Q!"=="3" set "FMT=bv*[height<=720]+ba/b[height<=720]/b"
 )
+
+REM --- v20: mirror-swap download. Since 2026-12-02 every video on this
+REM PC is served by the Akamai mirror, which refuses all downloaders
+REM with 403. Bilibili signs the file, not the host, so the same file is
+REM served by the Tencent mirrors under the identical path - verified
+REM by hand before shipping. download_swap.ps1 tries those first via
+REM aria2; if it fails, the classic ladder below still runs.
+set "VID="
+if defined FMT for /f "tokens=1 delims=+" %%v in ("!FMT!") do set "VID=%%v"
+if defined FROMMAP if defined ARIA2C if exist "%~dp0download_swap.ps1" (
+  echo.
+  echo Downloading via mirror swap - same file, friendlier server...
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0download_swap.ps1" -Ytdlp "%YTDLP%" -Aria2c "%ARIA2C%" -Ffmpeg "%FFMPEG%" -Url "!URL!" -VideoId "!VID!" -OutDir "%OUTDIR%"
+  if not errorlevel 1 set "SWAPOK=1"
+)
+if defined SWAPOK goto DLOK
 
 echo.
 set "ARIAARG=%ARIAARG_FULL%"

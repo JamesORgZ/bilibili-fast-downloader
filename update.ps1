@@ -33,7 +33,7 @@ if (-not $inner) {
     Write-Output "[Update] Update package looks wrong - keeping current version."
     exit 0
 }
-$codeFiles = @('bili_fast_main.bat', 'clean_url.ps1', 'make_cookies.ps1', 'list_formats.ps1', 'update.ps1', 'README_MM.md', 'version.txt')
+$codeFiles = @('bili_fast_main.bat', 'clean_url.ps1', 'make_cookies.ps1', 'list_formats.ps1', 'download_swap.ps1', 'update.ps1', 'README_MM.md', 'version.txt')
 foreach ($f in $codeFiles) {
     $src = Join-Path $inner.FullName $f
     if (Test-Path $src) { Copy-Item $src (Join-Path $root $f) -Force }
