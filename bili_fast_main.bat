@@ -21,6 +21,14 @@ if not exist "%~dp0list_formats.ps1" (
   pause
   exit /b 1
 )
+REM download_swap.ps1 arrived in v20, but the v19 updater did not know
+REM about it yet, so it was never copied - the swap step then skipped
+REM silently. Fetch it directly if it is missing, and say so loudly.
+if not exist "%~dp0download_swap.ps1" (
+  echo download_swap.ps1 is missing - fetching it now, please wait...
+  powershell -NoProfile -Command "Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/JamesORgZ/bilibili-fast-downloader/main/download_swap.ps1' -OutFile '%~dp0download_swap.ps1'"
+)
+if not exist "%~dp0download_swap.ps1" echo [Note] Mirror-swap file unavailable - downloads will use the classic steps only.
 echo ============================================================
 echo  Bilibili Fast Downloader (yt-dlp + aria2c)
 set "TOOLVER=?"
