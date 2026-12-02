@@ -22,7 +22,7 @@ if not exist "%~dp0list_formats.ps1" (
   exit /b 1
 )
 echo ============================================================
-echo  Bilibili Fast Downloader (yt-dlp, 8 parallel connections)
+echo  Bilibili Fast Downloader (yt-dlp + aria2c) - v15 auto-update OK
 echo ============================================================
 echo.
 
