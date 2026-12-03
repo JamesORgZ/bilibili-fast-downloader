@@ -186,7 +186,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0list_formats.ps1" -Ytd
 set "FMT="
 if exist "%MAPFILE%" (
   set "CHOICE="
-  set /p "CHOICE=Choose a number from the list: "
+  set /p "CHOICE=Choose a number from the list (or t = thumbnail only): "
+  if /i "!CHOICE!"=="t" goto THUMBONLY
   for /f "tokens=1,2 delims=|" %%a in (%MAPFILE%) do if "%%a"=="!CHOICE!" set "FMT=%%b"
   if defined FMT set "FROMMAP=1"
 )
@@ -256,6 +257,15 @@ echo Note: delete cookies.txt if you ever log out of Mimi.
 echo Try the same video again and pick a different quality number -
   echo each quality is a different file on a different server.
   echo Send a screenshot of the error if it keeps failing.
+echo.
+goto LOOP
+
+:THUMBONLY
+echo.
+echo Downloading thumbnail only...
+"%YTDLP%" --skip-download --write-thumbnail --convert-thumbnails jpg --no-playlist --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" --referer "https://www.bilibili.com" --ffmpeg-location "%FFMPEG%" %COOKIEARG% -o "%OUTDIR%\%%(title)s" "!URL!"
+if not errorlevel 1 echo [DONE] Thumbnail saved in %OUTDIR%
+if errorlevel 1 echo [FAILED] Could not download the thumbnail.
 echo.
 goto LOOP
 
