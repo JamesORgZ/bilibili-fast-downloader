@@ -184,6 +184,7 @@ REM only one quality. Bilibili links continue to the list below.
 set "ISREDNOTE="
 if not "!URL:xiaohongshu=!"=="!URL!" set "ISREDNOTE=1"
 if not "!URL:xhslink=!"=="!URL!" set "ISREDNOTE=1"
+if not "!URL:rednote.com=!"=="!URL!" set "ISREDNOTE=1"
 if defined ISREDNOTE goto REDNOTE
 
 REM --- List exact qualities and sizes, let the user pick a number ---
@@ -280,6 +281,13 @@ echo.
 echo Retrying without aria2c...
 "%YTDLP%" -N 8 --fragment-retries 10 --retries 10 --no-playlist --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" --referer "https://www.xiaohongshu.com" --write-thumbnail --convert-thumbnails jpg --ffmpeg-location "%FFMPEG%" %RNCOOKIE% -o "%OUTDIR%\%%(title)s.%%(ext)s" "!URL!"
 if not errorlevel 1 goto DLOK
+set "RNURL=!URL:rednote.com=xiaohongshu.com!"
+if "!RNURL!"=="!URL!" goto RNFAIL
+echo.
+echo Retrying via xiaohongshu.com...
+"%YTDLP%" -N 8 --fragment-retries 10 --retries 10 --no-playlist --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" --referer "https://www.xiaohongshu.com" --write-thumbnail --convert-thumbnails jpg --ffmpeg-location "%FFMPEG%" %RNCOOKIE% -o "%OUTDIR%\%%(title)s.%%(ext)s" "!RNURL!"
+if not errorlevel 1 goto DLOK
+:RNFAIL
 echo.
 echo [FAILED] Could not download this RedNote post.
 echo If the post needs a RedNote login, export xiaohongshu.com
