@@ -178,6 +178,14 @@ if "!CLEAN!"=="" (
 set "URL=!CLEAN!"
 echo Using URL: !URL!
 
+REM --- RedNote (Xiaohongshu) links take a simple direct path: yt-dlp
+REM already knows the site, there is no mirror to swap and usually
+REM only one quality. Bilibili links continue to the list below.
+set "ISREDNOTE="
+if not "!URL:xiaohongshu=!"=="!URL!" set "ISREDNOTE=1"
+if not "!URL:xhslink=!"=="!URL!" set "ISREDNOTE=1"
+if defined ISREDNOTE goto REDNOTE
+
 REM --- List exact qualities and sizes, let the user pick a number ---
 set "MAPFILE=%~dp0formats_map.txt"
 if exist "%MAPFILE%" del "%MAPFILE%"
@@ -257,6 +265,26 @@ echo Note: delete cookies.txt if you ever log out of Mimi.
 echo Try the same video again and pick a different quality number -
   echo each quality is a different file on a different server.
   echo Send a screenshot of the error if it keeps failing.
+echo.
+goto LOOP
+
+:REDNOTE
+echo.
+echo RedNote link - downloading the video directly...
+set "RNCOOKIE="
+if exist "%~dp0rednote_cookies.txt" set "RNCOOKIE=--cookies %~dp0rednote_cookies.txt"
+set "ARIAARG=%ARIAARG_FULL%"
+"%YTDLP%" -N 8 %ARIAARG% --fragment-retries 10 --retries 10 --no-playlist --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" --referer "https://www.xiaohongshu.com" --write-thumbnail --convert-thumbnails jpg --ffmpeg-location "%FFMPEG%" %RNCOOKIE% -o "%OUTDIR%\%%(title)s.%%(ext)s" "!URL!"
+if not errorlevel 1 goto DLOK
+echo.
+echo Retrying without aria2c...
+"%YTDLP%" -N 8 --fragment-retries 10 --retries 10 --no-playlist --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" --referer "https://www.xiaohongshu.com" --write-thumbnail --convert-thumbnails jpg --ffmpeg-location "%FFMPEG%" %RNCOOKIE% -o "%OUTDIR%\%%(title)s.%%(ext)s" "!URL!"
+if not errorlevel 1 goto DLOK
+echo.
+echo [FAILED] Could not download this RedNote post.
+echo If the post needs a RedNote login, export xiaohongshu.com
+echo cookies from your browser into rednote_cookies.txt next to
+echo this bat, then try again. Image-only posts may not download.
 echo.
 goto LOOP
 
