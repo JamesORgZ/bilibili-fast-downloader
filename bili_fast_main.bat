@@ -182,9 +182,11 @@ REM --- RedNote (Xiaohongshu) links take a simple direct path: yt-dlp
 REM already knows the site, there is no mirror to swap and usually
 REM only one quality. Bilibili links continue to the list below.
 set "ISREDNOTE="
+set "RNREFERER=https://www.xiaohongshu.com"
 if not "!URL:xiaohongshu=!"=="!URL!" set "ISREDNOTE=1"
 if not "!URL:xhslink=!"=="!URL!" set "ISREDNOTE=1"
 if not "!URL:rednote.com=!"=="!URL!" set "ISREDNOTE=1"
+if not "!URL:rednote.com=!"=="!URL!" set "RNREFERER=https://www.rednote.com"
 if defined ISREDNOTE goto REDNOTE
 
 REM --- List exact qualities and sizes, let the user pick a number ---
@@ -271,15 +273,24 @@ goto LOOP
 
 :REDNOTE
 echo.
-echo RedNote link - downloading the video directly...
+echo RedNote link - downloading with aria2c, 16 connections...
 set "RNCOOKIE="
 if exist "%~dp0rednote_cookies.txt" set "RNCOOKIE=--cookies %~dp0rednote_cookies.txt"
 set "ARIAARG=%ARIAARG_FULL%"
-"%YTDLP%" -N 8 %ARIAARG% --fragment-retries 10 --retries 10 --no-playlist --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" --referer "https://www.xiaohongshu.com" --write-thumbnail --convert-thumbnails jpg --ffmpeg-location "%FFMPEG%" %RNCOOKIE% -o "%OUTDIR%\%%(title)s.%%(ext)s" "!URL!"
+"%YTDLP%" -N 8 %ARIAARG% --fragment-retries 10 --retries 10 --no-playlist --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" --referer "!RNREFERER!" --write-thumbnail --convert-thumbnails jpg --ffmpeg-location "%FFMPEG%" %RNCOOKIE% -o "%OUTDIR%\%%(title)s.%%(ext)s" "!URL!"
 if not errorlevel 1 goto DLOK
 echo.
-echo Retrying without aria2c...
-"%YTDLP%" -N 8 --fragment-retries 10 --retries 10 --no-playlist --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" --referer "https://www.xiaohongshu.com" --write-thumbnail --convert-thumbnails jpg --ffmpeg-location "%FFMPEG%" %RNCOOKIE% -o "%OUTDIR%\%%(title)s.%%(ext)s" "!URL!"
+echo Retrying with aria2c, 4 connections...
+set "ARIAARG=--external-downloader aria2c --external-downloader-args "aria2c:-x4 -s4 -k1M""
+"%YTDLP%" -N 8 %ARIAARG% --fragment-retries 10 --retries 10 --no-playlist --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" --referer "!RNREFERER!" --write-thumbnail --convert-thumbnails jpg --ffmpeg-location "%FFMPEG%" %RNCOOKIE% -o "%OUTDIR%\%%(title)s.%%(ext)s" "!URL!"
+if not errorlevel 1 goto DLOK
+echo.
+echo Retrying with chunked download...
+"%YTDLP%" -N 8 --http-chunk-size 10M --fragment-retries 10 --retries 10 --no-playlist --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" --referer "!RNREFERER!" --write-thumbnail --convert-thumbnails jpg --ffmpeg-location "%FFMPEG%" %RNCOOKIE% -o "%OUTDIR%\%%(title)s.%%(ext)s" "!URL!"
+if not errorlevel 1 goto DLOK
+echo.
+echo Retrying with the plain downloader...
+"%YTDLP%" -N 8 --fragment-retries 10 --retries 10 --no-playlist --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" --referer "!RNREFERER!" --write-thumbnail --convert-thumbnails jpg --ffmpeg-location "%FFMPEG%" %RNCOOKIE% -o "%OUTDIR%\%%(title)s.%%(ext)s" "!URL!"
 if not errorlevel 1 goto DLOK
 set "RNURL=!URL:rednote.com=xiaohongshu.com!"
 if "!RNURL!"=="!URL!" goto RNFAIL
