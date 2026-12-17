@@ -29,6 +29,12 @@ if not exist "%~dp0download_swap.ps1" (
   powershell -NoProfile -Command "Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/JamesORgZ/bilibili-fast-downloader/main/download_swap.ps1' -OutFile '%~dp0download_swap.ps1'"
 )
 if not exist "%~dp0download_swap.ps1" echo [Note] Mirror-swap file unavailable - downloads will use the classic steps only.
+REM download_rednote.ps1 arrived in v30; fetch it directly if the
+REM updater has not copied it yet (same bootstrap trap as v20).
+if not exist "%~dp0download_rednote.ps1" (
+  echo download_rednote.ps1 is missing - fetching it now, please wait...
+  powershell -NoProfile -Command "Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/JamesORgZ/bilibili-fast-downloader/main/download_rednote.ps1' -OutFile '%~dp0download_rednote.ps1'"
+)
 echo ============================================================
 echo  Bilibili Fast Downloader (yt-dlp + aria2c)
 set "TOOLVER=?"
@@ -271,7 +277,7 @@ goto LOOP
 
 :REDNOTE
 echo.
-echo RedNote link - downloading with aria2c, 16 connections...
+echo RedNote link - downloading from all RedNote servers at once...
 REM yt-dlp only understands xiaohongshu.com, not the international
 REM rednote.com (Unsupported URL) - normalize FIRST so every attempt,
 REM aria2 included, gets a URL the extractor accepts. The share
@@ -279,6 +285,16 @@ REM token works on both domains (verified 2026-12-17).
 set "RNURL=!URL:rednote.com=xiaohongshu.com!"
 set "RNCOOKIE="
 if exist "%~dp0rednote_cookies.txt" set "RNCOOKIE=--cookies %~dp0rednote_cookies.txt"
+REM v30: the assigned RedNote CDN host can be very slow (bd gave
+REM 9-62 KiB/s), but the same file is served by several CDN hosts -
+REM download_rednote.ps1 pulls from all of them at once, like the
+REM Bilibili mirror swap. If it fails, the ladder below still runs.
+if defined ARIA2C if exist "%~dp0download_rednote.ps1" (
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0download_rednote.ps1" -Ytdlp "%YTDLP%" -Aria2c "%ARIA2C%" -Ffmpeg "%FFMPEG%" -Url "!RNURL!" -OutDir "%OUTDIR%"
+  if not errorlevel 1 goto DLOK
+  echo.
+  echo Multi-server download failed - trying the normal way...
+)
 set "ARIAARG=%ARIAARG_FULL%"
 "%YTDLP%" -N 8 %ARIAARG% --fragment-retries 10 --retries 10 --no-playlist --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" --referer "https://www.xiaohongshu.com" --write-thumbnail --convert-thumbnails jpg --ffmpeg-location "%FFMPEG%" %RNCOOKIE% -o "%OUTDIR%\%%(title)s.%%(ext)s" "!RNURL!"
 if not errorlevel 1 goto DLOK
